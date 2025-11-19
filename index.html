@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RA K Scripts Hub</title>
+    <style>
+        /* --- RESET & VARIABLES --- */
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #13131f;
+            --neon-purple: #b026ff;
+            --neon-blue: #00f3ff;
+            --text-main: #ffffff;
+            --text-muted: #cccccc;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 5px var(--neon-purple), 0 0 10px var(--neon-purple); }
+            50% { box-shadow: 0 0 15px var(--neon-blue), 0 0 20px var(--neon-blue); }
+            100% { box-shadow: 0 0 5px var(--neon-purple), 0 0 10px var(--neon-purple); }
+        }
+
+        @keyframes ripple {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(176, 38, 255, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover {
+            color: var(--neon-purple);
+            text-shadow: 0 0 8px var(--neon-purple);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* --- LAYOUT --- */
+        main {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        .section {
+            display: none; /* Hidden by default, JS toggles this */
+            animation: fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* --- HOMEPAGE STYLES --- */
+        .hero-title {
+            text-align: center;
+            font-size: 3.5rem;
+            margin-bottom: 3rem;
+            background: linear-gradient(90deg, var(--neon-blue), var(--text-main), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(176, 38, 255, 0.4));
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            padding-bottom: 4rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--neon-purple);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(176, 38, 255, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.4);
+            border-color: var(--neon-blue);
+            z-index: 10;
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+            color: var(--text-main);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* --- SCRIPT SECTION STYLES --- */
+        .script-header {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--neon-blue);
+            text-shadow: 0 0 15px rgba(0, 243, 255, 0.6);
+            margin-bottom: 2rem;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 2.5rem auto;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid rgba(176, 38, 255, 0.5);
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .content-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .description {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            border-left: 4px solid var(--neon-purple);
+            text-align: left;
+        }
+
+        /* --- GET SCRIPT BUTTON --- */
+        .btn-get {
+            position: relative;
+            display: inline-block;
+            padding: 1.2rem 3.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+            background: linear-gradient(45deg, #7a00cc, #00aaff);
+            border-radius: 50px;
+            border: none;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(122, 0, 204, 0.5);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-get:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(0, 170, 255, 0.7);
+        }
+
+        /* Ripple Effect Span */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+
+        /* --- FOOTER --- */
+        .script-footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        
+        .script-footer a {
+            color: var(--neon-blue);
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+        
+        .script-footer a:hover {
+            color: var(--neon-purple);
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .script-header { font-size: 1.8rem; }
+            .nav-brand { font-size: 1.2rem; }
+            .nav-links { gap: 0.5rem; }
+            .nav-btn { padding: 0.4rem 0.6rem; font-size: 0.9rem; }
+            .btn-get { width: 100%; padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand" onclick="showSection('home')">RA K Scripts Hub</div>
+        <div class="nav-links">
+            <button class="nav-btn" onclick="showSection('home')">Home</button>
+            <button class="nav-btn" onclick="window.location.href='#scripts-anchor'">Scripts</button>
+            <button class="nav-btn">Discord</button>
+            <button class="nav-btn" onclick="window.open('https://www.youtube.com/@RaK-k7j', '_blank')">YouTube</button>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="section active">
+            <h1 class="hero-title">RA K Scripts Hub</h1>
+            
+            <div class="card-grid" id="scripts-anchor">
+                <div class="card" onclick="showSection('bloxfruits')">
+                    <h3>Blox Fruits Trade Scam Script</h3>
+                    <p>Fixes alt deletion & smooth trading flow.</p>
+                </div>
+                
+                <div class="card" onclick="showSection('growgarden')">
+                    <h3>Grow a Garden – Pet Spawner Script</h3>
+                    <p>Spawn pets with custom name & age.</p>
+                </div>
+                
+                <div class="card" onclick="showSection('brainrot')">
+                    <h3>Steal a Brainrot Spawner Script</h3>
+                    <p>Fast spawn rate & chaotic gameplay.</p>
+                </div>
+
+                <div class="card" onclick="showSection('pleasedonate')">
+                    <h3>Please Donate – Auto Donate Script</h3>
+                    <p>Force auto donations (requires config).</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="bloxfruits" class="section">
+            <h2 class="script-header">Blox Fruits Trade Scam Script</h2>
+            
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/Mp0oFlZwFSY?si=VCffnX7Oz8j3tnu7" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+
+            <div class="content-wrapper">
+                <a href="https://yorurl.com/GG4r3" class="btn-get ripple-btn" target="_blank">GET SCRIPT</a>
+                
+                <div class="description">
+                    <p>This trade scam script for Blox Fruits is designed to fix common alt-account deletion issues. It is simple to use and works seamlessly within the standard trading flow. The interface is clean and efficient, ensuring a smooth experience while executing trades.</p>
+                </div>
+
+                <div class="script-footer">
+                    <a href="https://www.youtube.com/@RaK-k7j" target="_blank">Watch on YouTube Channel</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="growgarden" class="section">
+            <h2 class="script-header">Grow a Garden – Pet Spawner Script</h2>
+            
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/Mp0oFlZwFSY?si=VCffnX7Oz8j3tnu7" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+
+            <div class="content-wrapper">
+                <a href="https://yorurl.com/LsBjk" class="btn-get ripple-btn" target="_blank">GET SCRIPT</a>
+                
+                <div class="description">
+                    <p>A dedicated pet spawner built specifically for Grow a Garden. This script features a clear, easy UI that allows you to input a specific name and age. Once triggered, it spawns pets and automatically attaches them to the player.</p>
+                </div>
+
+                <div class="script-footer">
+                    <a href="https://www.youtube.com/@RaK-k7j" target="_blank">Watch on YouTube Channel</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="brainrot" class="section">
+            <h2 class="script-header">Steal a Brainrot Spawner Script</h2>
+            
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/Mp0oFlZwFSY?si=VCffnX7Oz8j3tnu7" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+
+            <div class="content-wrapper">
+                <a href="https://yorurl.com/XgGjA" class="btn-get ripple-btn" target="_blank">GET SCRIPT</a>
+                
+                <div class="description">
+                    <p>This Brainrot spawner script offers a fast spawn rate for chaotic and fun gameplay. It is designed with simple controls and a clean interface, allowing you to generate items quickly without complicated setups.</p>
+                </div>
+
+                <div class="script-footer">
+                    <a href="https://www.youtube.com/@RaK-k7j" target="_blank">Watch on YouTube Channel</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="pleasedonate" class="section">
+            <h2 class="script-header">Please Donate – Auto Donate Script</h2>
+            
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/Mp0oFlZwFSY?si=VCffnX7Oz8j3tnu7" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+
+            <div class="content-wrapper">
+                <a href="https://yorurl.com/73XLW" class="btn-get ripple-btn" target="_blank">GET SCRIPT</a>
+                
+                <div class="description">
+                    <p>This script forces other players to auto donate to you. <strong>Important:</strong> You need to turn off your anti-scam settings in the Delta executor, or this script will not work correctly.</p>
+                </div>
+
+                <div class="script-footer">
+                    <a href="https://www.youtube.com/@RaK-k7j" target="_blank">Watch on YouTube Channel</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- NAVIGATION LOGIC ---
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(sec => {
+                sec.classList.remove('active');
+            });
+
+            // Show targeted section
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            // Smooth scroll to top
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // --- BUTTON RIPPLE ANIMATION ---
+        const buttons = document.querySelectorAll('.ripple-btn');
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                // Create ripple element
+                let ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                
+                // Calculate position
+                let rect = this.getBoundingClientRect();
+                let x = e.clientX - rect.left;
+                let y = e.clientY - rect.top;
+
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+
+                // Add to button and remove after animation
+                this.appendChild(ripple);
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+    </script>
+</body>
+</html>
